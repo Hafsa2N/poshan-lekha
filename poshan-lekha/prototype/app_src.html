@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poshan Lekha Demo</title>
+<style>
+:root{--navy:#162A5C;--accent:#0EA5D9;--blue:#1E6FE0;--card:#EAF7FD;--border:#C9EEFA;--ink:#111;--muted:#5C6B8A;--red:#D9480F;--redbg:#FDECE4;--green:#2F9E44;--greenbg:#E6F4EA;--amber:#B7791F;--amberbg:#FDF3DC}
+*{box-sizing:border-box}body{margin:0;font-family:Calibri,Segoe UI,Arial,sans-serif;color:var(--ink);background:#fff}
+header{background:var(--navy);color:#fff;padding:12px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{margin:0;font-family:Cambria,Georgia,serif;font-size:24px}header .sub{opacity:.85;font-size:14px}
+.pill{background:#fff2;border:1px solid #fff5;border-radius:20px;padding:3px 10px;font-size:12px}
+nav{display:flex;gap:4px;padding:10px 24px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
+nav button{border:1px solid var(--border);border-bottom:none;background:#F4FAFE;padding:9px 16px;border-radius:8px 8px 0 0;font-size:15px;cursor:pointer;color:var(--navy);font-weight:600}
+nav button.on{background:#fff;border-color:var(--accent);color:var(--blue)}
+main{padding:16px 24px;max-width:1400px}
+.row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}.col{flex:1;min-width:320px}
+.box{border:1px solid var(--border);border-radius:10px;padding:14px;background:#fff}
+.box h3{margin:0 0 8px;color:var(--navy);font-size:17px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-size:15px;cursor:pointer;font-weight:600}
+.btn.alt{background:#fff;color:var(--blue);border:1px solid var(--blue)}.btn.red{background:var(--red)}.btn.green{background:var(--green)}.btn.amber{background:var(--amber)}
+.btn:disabled{opacity:.5;cursor:default}
+select,input[type=text],input[type=number]{font-size:15px;padding:6px 8px;border:1px solid #bcd;border-radius:6px}
+.status{font-size:14px;color:var(--muted);margin:8px 0}
+canvas{max-width:100%;border:1px solid var(--border);border-radius:8px;background:#f7f7f7}
+video{max-width:100%;border-radius:8px;background:#000}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid var(--border);padding:5px 7px;text-align:center}th{background:var(--navy);color:#fff;font-weight:600}
+td.l{text-align:left}.ok{background:var(--greenbg)}.warn{background:var(--amberbg)}.bad{background:var(--redbg)}
+.cards{display:flex;flex-direction:column;gap:10px}
+.card{border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:#fff;border-left-width:1px}
+.card.e{border-color:#F5C2AE;background:#FFF8F4}.card.m{border-color:#EAD3A2;background:#FFFBF2}.card.r{border-color:var(--red);background:var(--redbg)}.card.p{border-color:var(--navy);background:#EEF2FA}
+.card .t{font-weight:700;color:var(--navy);font-size:16px}.card .d{margin:4px 0 8px;font-size:15px}.card .why{font-size:13px;color:var(--muted);margin-bottom:8px}
+.card .acts{display:flex;gap:8px;flex-wrap:wrap}.done{opacity:.55}
+.big{font-family:Cambria,Georgia,serif;font-size:30px;font-weight:700;color:var(--navy)}
+.stat{display:inline-block;margin-right:28px}.stat .l{font-size:13px;color:var(--muted)}
+.sum{font-size:16px;padding:10px 12px;background:#F4FAFE;border:1px solid var(--border);border-radius:8px;margin:10px 0}
+.timer{font-family:Consolas,monospace;font-size:44px;color:var(--navy)}
+.note{font-size:12px;color:var(--muted)}
+.hide{display:none}
+.race input{width:70px}
+.tag{display:inline-block;border-radius:12px;padding:1px 8px;font-size:12px;font-weight:700}
+.tag.SAM{background:var(--red);color:#fff}.tag.MAM{background:var(--amber);color:#fff}.tag.Normal{background:var(--greenbg);color:var(--green)}
+</style>
+</head>
+<body>
+<header><h1>Poshan Lekha</h1><span class="sub">snap the register · check every number · confirm only what's risky</span>
+<span class="pill">Runs offline in this browser</span><span class="pill">Model: 101,770 params · int8 · ~100 KB</span><span class="pill">Synthetic children only</span></header>
+<nav>
+<button class="on" data-tab="scan">1 · Snap &amp; verify</button>
+<button data-tab="type">2 · Type by hand (race)</button>
+<button data-tab="results">3 · Results &amp; proof</button>
+<button data-tab="pipe">4 · See inside (technical)</button>
+<button data-tab="about">About</button>
+</nav>
+<main>
+<!-- SCAN -->
+<section id="tab-scan">
+<div class="row">
+ <div class="col" style="max-width:560px">
+  <div class="box">
+   <h3>Capture a register page</h3>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <label>Page <select id="page"></select></label>
+    <label class="btn alt" style="display:inline-block">Upload photo<input id="file" type="file" accept="image/*" capture="environment" class="hide"></label>
+    <button class="btn alt" id="camOn">Use webcam</button>
+    <button class="btn alt" id="sample">Load sample photo</button>
+   </div>
+   <div id="camWrap" class="hide" style="margin-top:10px"><video id="video" autoplay playsinline></video><br><button class="btn" id="snap">Capture</button></div>
+   <div class="status" id="status">Choose the page, then upload a photo, use the webcam, or load a sample.</div>
+   <canvas id="warp" width="891" height="630"></canvas>
+   <div class="note">Straightened page. Box colours: green = confident, amber = unsure, red = flagged by Growth Guard.</div>
+  </div>
+ </div>
+ <div class="col">
+  <div class="box"><h3>Re-check cards</h3><div id="sum" class="sum">No page scanned yet.</div><div class="cards" id="cards"></div></div>
+  <div class="box" style="margin-top:12px"><h3>Records</h3><div id="rec"></div>
+   <div style="margin-top:10px;display:flex;gap:8px"><button class="btn green" id="export" disabled>Export verified list (Poshan Tracker order)</button><button class="btn alt" id="crops" disabled title="Labelled 28x28 cells from this photo, for fine-tuning the model on our handwriting">Export labelled cells (fine-tuning)</button></div></div>
+ </div>
+</div>
+</section>
+<!-- TYPE / RACE -->
+<section id="tab-type" class="hide">
+<div class="row">
+ <div class="col" style="max-width:640px"><div class="box race">
+  <h3>Type the page by hand (today's way)</h3>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label>Page <select id="rpage"></select></label><button class="btn" id="rstart">Start timer</button><button class="btn red" id="rstop" disabled>Done</button><span class="timer" id="rtime">0.0 s</span></div>
+  <table style="margin-top:10px"><thead><tr><th>Row</th><th>Child</th><th>Age (mo)</th><th>Height (cm)</th><th>Weight (kg)</th></tr></thead><tbody id="rbody"></tbody></table>
+  <div class="note">Also try the typed path: type 21.4 kg for a child who weighed about 12 kg last month, then press Done.</div>
+ </div></div>
+ <div class="col"><div class="box"><h3>What happened</h3><div id="rres" class="sum">Start the timer and type the values from the paper page.</div><div class="cards" id="rcards"></div></div></div>
+</div>
+</section>
+<!-- RESULTS -->
+<section id="tab-results" class="hide">
+<div class="box"><h3>The race</h3><div id="raceres">Run a scan and a hand-typing round to compare.</div></div>
+<div class="box" style="margin-top:12px"><h3>Five policies on the same scanned pages</h3>
+<div class="note">Ground truth = the synthetic children's true values. An error is any value (from handwriting, planted mistake or misreading) that differs from the truth. "Asked" values are assumed corrected after the worker re-checks. Critical flip = a truly SAM/MAM child left recorded as Normal.</div>
+<div id="eval" style="margin-top:8px">Scan at least one page.</div>
+<div style="margin-top:10px"><button class="btn alt" id="evalTyped">Also evaluate all 6 pages on typed values (rules only, no camera)</button></div><div id="evalT" style="margin-top:8px"></div></div>
+<div class="box" style="margin-top:12px"><h3>Small model, before and after quantisation</h3><div id="mrep"></div></div>
+</section>
+<!-- PIPELINE -->
+<section id="tab-pipe" class="hide">
+<div class="status">Scan a page in tab 1, then pick a child here to see every step the app took.</div>
+<div style="margin-bottom:10px">Child: <select id="prow"></select></div>
+<div class="row">
+ <div class="col"><div class="box"><h3>① Photo → 4 corner marks found</h3><canvas id="p1" width="560" height="400"></canvas><div class="note">Dark square blobs nearest each corner; their centres define the page.</div></div></div>
+ <div class="col"><div class="box"><h3>② Straightened page (homography)</h3><canvas id="p2" width="560" height="396"></canvas><div class="note">Every box is cut from this geometry: 9 boxes per child, 90 per page.</div></div></div>
+</div>
+<div class="row" style="margin-top:12px">
+ <div class="col"><div class="box"><h3>③ What the small model sees (28 × 28 input per box)</h3><div id="p3"></div><div class="note">Each box → ink map → cropped, scaled to 20 px, centred → 784 numbers → network 784-128-10 (int8) → digit + confidence.</div></div></div>
+ <div class="col"><div class="box"><h3>④ Growth Guard: rules applied</h3><div id="p4"></div></div></div>
+</div>
+<div class="row" style="margin-top:12px">
+ <div class="col"><div class="box"><h3>⑤ Decision: reading confidence × plausibility</h3><canvas id="p5" width="560" height="380"></canvas><div class="note">Every value on the page is one dot. Only dots in the red zone become re-check cards. Selected child = large dots.</div></div></div>
+ <div class="col"><div class="box"><h3>⑥ Output for the worker</h3><div id="p6"></div></div></div>
+</div>
+</section>
+<!-- ABOUT -->
+<section id="tab-about" class="hide"><div class="box" style="max-width:900px">
+<h3>Pipeline</h3>
+<ol style="font-size:15px;line-height:1.6">
+<li><b>Capture</b> – photo of a printed register page with four corner marks.</li>
+<li><b>Align</b> – find the four marks, compute a homography, cut out every box.</li>
+<li><b>Read (AI)</b> – a 784-128-10 neural network (101,770 parameters, int8, 102 KB) reads each digit and gives a confidence.</li>
+<li><b>Check (rules)</b> – Growth Guard: age from date of birth, WHO weight-for-length/height and length/height-for-age z-scores (WHO Child Growth Standards LMS tables), change since last month, swapped columns, swapped or confusable digits.</li>
+<li><b>Decide</b> – ask only if Growth Guard finds it implausible, or the reading is unsure and the child's history does not confirm it. At most 3 value cards; many flags become one page card.</li>
+<li><b>Confirm</b> – the worker accepts, corrects or re-measures. A real drop into MAM/SAM is shown as "Confirm &amp; refer", never as an error. Nothing is submitted automatically.</li>
+<li><b>Save</b> – verified list in Poshan Tracker's order, flagged children first.</li>
+</ol>
+<p class="note">Digit data: MNIST subset (npm "mnist" package). WHO tables: WHO Child Growth Standards via the pygrowup package. All children are synthetic. No data leaves this browser.</p>
+</div></section>
+</main>
+<script>
+const DATA = __DATA__;
+const WHO = __WHO__;
+const MODEL = __MODEL__;
+
+// ---------- model ----------
+function b64i8(s){const b=atob(s);const a=new Int8Array(b.length);for(let i=0;i<b.length;i++){a[i]=(b.charCodeAt(i)<<24)>>24}return a}
+const W1=b64i8(MODEL.W1), W2=b64i8(MODEL.W2), S1=MODEL.s1, S2=MODEL.s2, B1=MODEL.b1, B2=MODEL.b2;
+function predict(x){ // x: Float32Array(784)
+  const h=new Float32Array(128);
+  for(let j=0;j<128;j++)h[j]=B1[j];
+  for(let i=0;i<784;i++){const xi=x[i];if(xi===0)continue;const base=i*128;for(let j=0;j<128;j++)h[j]+=xi*W1[base+j]*S1}
+  for(let j=0;j<128;j++)if(h[j]<0)h[j]=0;
+  const o=new Float32Array(10);for(let k=0;k<10;k++)o[k]=B2[k];
+  for(let j=0;j<128;j++){const hj=h[j];if(hj===0)continue;const base=j*10;for(let k=0;k<10;k++)o[k]+=hj*W2[base+k]*S2}
+  let m=-1e9;for(const v of o)m=Math.max(m,v);let s=0;const p=o.map(v=>{const e=Math.exp(v-m);s+=e;return e});
+  let best=0;for(let k=1;k<10;k++)if(p[k]>p[best])best=k;return {d:best,c:p[best]/s};
+}
+// prep: mirror of train.py prep()
+function prep(ink,W,H){
+  let x0=W,y0=H,x1=-1,y1=-1,cnt=0;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(ink[y*W+x]>0.25){cnt++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  const out=new Float32Array(784);if(cnt<3)return out;
+  const h=y1-y0+1,w=x1-x0+1,s=20/Math.max(h,w),nh=Math.max(1,Math.round(h*s)),nw=Math.max(1,Math.round(w*s));
+  const crop=new Float32Array(nh*nw);
+  for(let yy=0;yy<nh;yy++)for(let xx=0;xx<nw;xx++){ // area average
+    const sy0=y0+yy/s, sy1=y0+(yy+1)/s, sx0=x0+xx/s, sx1=x0+(xx+1)/s;let acc=0,n=0;
+    for(let sy=Math.floor(sy0);sy<Math.max(Math.floor(sy0)+1,Math.ceil(sy1));sy++)for(let sx=Math.floor(sx0);sx<Math.max(Math.floor(sx0)+1,Math.ceil(sx1));sx++){if(sy<H&&sx<W){acc+=ink[sy*W+sx];n++}}
+    crop[yy*nw+xx]=n?acc/n:0}
+  let tot=0,cy=0,cx=0;for(let yy=0;yy<nh;yy++)for(let xx=0;xx<nw;xx++){const v=crop[yy*nw+xx];tot+=v;cy+=v*yy;cx+=v*xx}
+  cy/=tot;cx/=tot;const oy=Math.round(14-cy),ox=Math.round(14-cx);let mx=0;
+  for(let yy=0;yy<nh;yy++)for(let xx=0;xx<nw;xx++){const ty=yy+oy,tx=xx+ox;if(ty>=0&&ty<28&&tx>=0&&tx<28){out[ty*28+tx]=crop[yy*nw+xx];mx=Math.max(mx,crop[yy*nw+xx])}}
+  if(mx>0)for(let i=0;i<784;i++)out[i]/=mx;return out;
+}
+
+// ---------- WHO / Growth Guard ----------
+function lms(tab,x){const t=tab;if(x<t[0][0]||x>t[t.length-1][0])return null;let i=0;while(i<t.length-1&&t[i+1][0]<x)i++;const a=t[i],b=t[Math.min(i+1,t.length-1)];const f=b[0]===a[0]?0:(x-a[0])/(b[0]-a[0]);return [a[1]+f*(b[1]-a[1]),a[2]+f*(b[2]-a[2]),a[3]+f*(b[3]-a[3])]}
+function z(L,M,S,x){return L!==0?(Math.pow(x/M,L)-1)/(L*S):Math.log(x/M)/S}
+function whz(sex,age,h,w){if(!(h>0&&w>0))return null;const tab=WHO[age<24?"wfl":"wfh"][sex];const p=lms(tab,h);if(!p)return null;return z(...p,w)}
+function haz(sex,age,h){const p=lms(WHO.lhfa[sex],age);return p&&h>0?z(...p,h):null}
+function cls(v){if(v===null||v===undefined||isNaN(v))return "?";return v<-3?"SAM":v<-2?"MAM":"Normal"}
+function monthsBetween(d0,d1){let m=(d1.getFullYear()-d0.getFullYear())*12+d1.getMonth()-d0.getMonth();if(d1.getDate()<d0.getDate())m--;return m}
+const SCAN=new Date(DATA.scan_date+"T00:00:00");
+const CONF={1:["7","4"],7:["1"],4:["9","1"],9:["4"],3:["8"],8:["3","0"],5:["6"],6:["5","0"],0:["6","8"],2:["7"]};
+function f1(v){return (Math.round(v*10)/10).toFixed(1)}
+function guard(code,val){ // val {age,h,w}; returns per-field {p, msg, sug}
+  const R=DATA.roster[code],last=R.history[R.history.length-1],sex=R.sex;
+  const ageT=monthsBetween(new Date(R.dob+"T00:00:00"),SCAN);
+  const out={age:{p:1},h:{p:1},w:{p:1},ageT,last};
+  if(val.age!=null&&Math.abs(val.age-ageT)>=2)out.age={p:0.1,msg:`Written ${val.age} months; date of birth says ${ageT}`,sug:ageT,kind:"Age miscounted?"};
+  const h=val.h,w=val.w;
+  if(h!=null&&w!=null&&h<35&&w>40){out.h={p:0.02,msg:`Height ${f1(h)} cm and weight ${f1(w)} kg look swapped`,sug:w,kind:"Columns swapped?",pair:true};out.w={p:0.02,msg:"",sug:h,kind:"Columns swapped?",pair:true};return out}
+  const hcand=()=>{const s=f1(h);const exp=last.h+0.8;let best=null;for(let i=0;i<s.length;i++){if(!(s[i] in CONF))continue;for(const alt of CONF[s[i]]){const c=parseFloat(s.slice(0,i)+alt+s.slice(i+1));if(Math.abs(c-exp)<1.6&&(best===null||Math.abs(c-exp)<Math.abs(best-exp)))best=c}}if(h>=100||h<10){const c=parseFloat(s.length>=5?s.slice(1):s);if(Math.abs(c-exp)<1.6&&best===null)best=c}return best};
+  if(h!=null){
+    if(h<45||h>125){const c=hcand();out.h={p:0.05,msg:`Height ${f1(h)} cm is impossible.${c?` ${f1(c)} cm fits her history.`:""}`,sug:c,kind:c?"Digit misread?":"Impossible height"}}
+    else{const dh=h-last.h;
+      if(dh<-1.5){const c=hcand();out.h={p:0.15,msg:`${f1(-dh)} cm shorter than last month (${f1(last.h)} cm). Children don't shrink.${c?` ${f1(c)} cm would fit.`:""}`,sug:c,kind:c?"Digit misread?":"Re-measure",remeasure:true}}
+      else if(dh>4.5)out.h={p:0.2,msg:`${f1(dh)} cm taller than last month (${f1(last.h)} cm)`,kind:"Re-measure",remeasure:true};}
+  }
+  if(w!=null){
+    const exp=last.w+0.15,dev=Math.abs(w-exp),rel=(w-last.w)/last.w;
+    // confusable / swapped digit candidates
+    const s=f1(w);let cand=null;
+    const [ip,dp]=s.split(".");const ipp=ip.padStart(2,"0");
+    const cands=[];
+    if(ipp[0]!==ipp[1])cands.push(parseFloat(ipp[1]+ipp[0]+"."+dp));
+    for(let i=0;i<s.length;i++){if(s[i]==="."||!(s[i] in CONF))continue;for(const alt of CONF[s[i]])cands.push(parseFloat(s.slice(0,i)+alt+s.slice(i+1)))}
+    for(const c of cands){if(Math.abs(c-exp)<0.3&&(!cand||Math.abs(c-exp)<Math.abs(cand-exp)))cand=c}
+    if(Math.abs(rel)>0.25)out.w={p:0.05,msg:`${f1(w)} kg vs ${f1(last.w)} kg last month`,sug:cand,kind:cand?"Digit misread or swapped?":"Impossible change"};
+    else if(cand!==null&&dev>0.45)out.w={p:0.3,msg:`${f1(w)} kg vs ${f1(last.w)} kg last month. ${f1(cand)} fits her history.`,sug:cand,kind:"Digit misread or miswritten?"};
+    else if(Math.abs(rel)>0.15)out.w={p:0.3,msg:`${Math.round(rel*100)}% change since last month (${f1(last.w)} kg)`,kind:"Re-weigh",remeasure:true};
+    else if(Math.abs(rel)>0.10)out.w={p:0.6,msg:`${Math.round(rel*100)}% change since last month`,kind:"Big change"};
+    else out.w={p:dev<0.6?1:0.85};
+  }
+  const z1=whz(sex,ageT,h,w);if(z1!==null&&Math.abs(z1)>5){out.w.p=Math.min(out.w.p,0.05);out.w.msg=out.w.msg||`Weight-for-height z = ${z1.toFixed(1)} is biologically implausible`;out.w.kind=out.w.kind||"Implausible"}
+  return out;
+}
+const CT=0.75;
+function decide(conf,p){ // fused policy: plausibility x reading confidence
+  if(p<0.5)return "ask";            // implausible for this child
+  if(conf<0.6)return "ask";         // very unsure reading
+  if(p<0.85&&conf<0.9)return "ask"; // somewhat unusual AND not a crisp reading
+  return conf<CT?"light":"accept";  // history confirms a fuzzy digit
+}
+
+// ---------- image / alignment ----------
+const G=DATA.geom;
+function grayFromImage(img,maxW){const s=Math.min(1,maxW/img.width);const W=Math.round(img.width*s),H=Math.round(img.height*s);const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.drawImage(img,0,0,W,H);const d=x.getImageData(0,0,W,H).data;const g=new Float32Array(W*H);for(let i=0;i<W*H;i++)g[i]=0.299*d[4*i]+0.587*d[4*i+1]+0.114*d[4*i+2];return {g,W,H}}
+function otsu(g){const hist=new Array(256).fill(0);for(const v of g)hist[Math.max(0,Math.min(255,v|0))]++;const tot=g.length;let sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];let sB=0,wB=0,best=0,th=128;for(let i=0;i<256;i++){wB+=hist[i];if(!wB)continue;const wF=tot-wB;if(!wF)break;sB+=i*hist[i];const mB=sB/wB,mF=(sum-sB)/wF,b=wB*wF*(mB-mF)*(mB-mF);if(b>best){best=b;th=i}}return th}
+function findMarkers(G0){
+  const {g,W,H}=G0;const th=Math.min(otsu(g),110);const lab=new Int32Array(W*H);let id=0;const comps=[];const st=new Int32Array(W*H);
+  for(let i=0;i<W*H;i++){if(g[i]>=th||lab[i])continue;id++;let sp=0;st[sp++]=i;lab[i]=id;let n=0,sx=0,sy=0,x0=W,x1=0,y0=H,y1=0;
+    while(sp){const k=st[--sp];const x=k%W,y=(k/W)|0;n++;sx+=x;sy+=y;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+      const nb=[k-1,k+1,k-W,k+W];for(const q of nb){if(q<0||q>=W*H)continue;if((q%W===0&&k%W===W-1)||(k%W===0&&q%W===W-1))continue;if(!lab[q]&&g[q]<th){lab[q]=id;st[sp++]=q}}}
+    const bw=x1-x0+1,bh=y1-y0+1;comps.push({n,cx:sx/n,cy:sy/n,bw,bh,fill:n/(bw*bh)})}
+  const minA=Math.pow(Math.min(W,H)*0.02,2);
+  const cand=comps.filter(c=>c.n>minA&&c.fill>0.65&&c.bw/c.bh>0.6&&c.bw/c.bh<1.6);
+  if(cand.length<4)return null;
+  const corners=[[0,0],[W,0],[0,H],[W,H]];const pick=[];
+  for(const [px,py] of corners){let best=null,bd=1e18;for(const c of cand){if(pick.includes(c))continue;const d=(c.cx-px)**2+(c.cy-py)**2;if(d<bd){bd=d;best=c}}pick.push(best)}
+  return pick.map(c=>[c.cx,c.cy]);
+}
+function homography(src,dst){ // src mm -> dst px
+  const A=[],b=[];for(let i=0;i<4;i++){const [x,y]=src[i],[u,v]=dst[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v)}
+  const n=8;for(let i=0;i<n;i++){let mx=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[mx][i]))mx=r;[A[i],A[mx]]=[A[mx],A[i]];[b[i],b[mx]]=[b[mx],b[i]];for(let r=0;r<n;r++){if(r===i)continue;const f=A[r][i]/A[i][i];for(let c=i;c<n;c++)A[r][c]-=f*A[i][c];b[r]-=f*b[i]}}
+  const h=b.map((v,i)=>v/A[i][i]);return h.concat([1]);
+}
+function mapPt(H,x,y){const w=H[6]*x+H[7]*y+H[8];return [(H[0]*x+H[1]*y+H[2])/w,(H[3]*x+H[4]*y+H[5])/w]}
+function sample(G0,x,y){const {g,W,H}=G0;if(x<0||y<0||x>=W-1||y>=H-1)return 255;const x0=x|0,y0=y|0,fx=x-x0,fy=y-y0,i=y0*W+x0;return g[i]*(1-fx)*(1-fy)+g[i+1]*fx*(1-fy)+g[i+W]*(1-fx)*fy+g[i+W+1]*fx*fy}
+function readBox(G0,Hm,rect){
+  const [bx,by,bw,bh]=rect,ins=0.16,N=40;const vals=new Float32Array(N*N);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const [u,v]=mapPt(Hm,bx+bw*(ins+(1-2*ins)*(i+0.5)/N),by+bh*(ins+(1-2*ins)*(j+0.5)/N));vals[j*N+i]=sample(G0,u,v)}
+  const sorted=Array.from(vals).sort((a,b)=>a-b);const bg=sorted[Math.floor(N*N*0.85)];const ink=new Float32Array(N*N);let s=0;
+  for(let k=0;k<N*N;k++){let v=(bg-vals[k])/(Math.max(bg,60)*0.45);v=v<0.18?0:Math.min(1,v);ink[k]=v;s+=v}
+  if(s/(N*N)<0.012)return {blank:true};
+  const x=prep(ink,N,N);const r=predict(x);return {blank:false,d:r.d,c:r.c,x};
+}
+function readField(G0,Hm,rects,kind){ // kind: age|h|w
+  const ds=rects.map(r=>readBox(G0,Hm,r));const intPart=kind==="age"?ds:ds.slice(0,-1),dec=kind==="age"?null:ds[ds.length-1];
+  let digits="",conf=1,any=false;
+  for(const d of intPart){if(d.blank){if(digits!=="")conf=Math.min(conf,0.4);continue}digits+=d.d;conf=Math.min(conf,d.c);any=true}
+  if(!any)return {v:null,c:0,ds};
+  let v=parseInt(digits,10);
+  if(dec){if(dec.blank){conf=Math.min(conf,0.3)}else{v=v+dec.d/10;conf=Math.min(conf,dec.c)}}
+  return {v,c:conf,ds};
+}
+
+// ---------- state ----------
+let current=null; // {page, rows:[{code,read:{age,h,w},conf,g,final,...}]}
+const scans={}; let scanStart=0, lastScanSecs=null, raceResult=null;
+const $=id=>document.getElementById(id);
+function fillSelect(sel){DATA.pages.forEach(p=>{const o=document.createElement("option");o.value=p.page;o.textContent=p.page+(p.page==="P1"?" (live demo page)":"");sel.appendChild(o)})}
+fillSelect($("page"));fillSelect($("rpage"));
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));["scan","type","results","pipe","about"].forEach(t=>$("tab-"+t).classList.toggle("hide",t!==b.dataset.tab));if(b.dataset.tab==="results")renderResults();if(b.dataset.tab==="pipe")renderPipe()});
+
+function processImage(img){
+  scanStart=performance.now();
+  $("status").textContent="Finding the four corner marks…";
+  setTimeout(()=>{
+    const G0=grayFromImage(img,2000);const mk=findMarkers(grayFromImage(img,900));
+    if(!mk){$("status").innerHTML="<b style='color:#D9480F'>Corner marks not found — please retake the photo with all four black squares visible.</b>";return}
+    const s=G0.W/Math.min(G0.W,900)*(900/Math.min(img.width,900));
+    const scale=G0.W/(Math.min(1,900/img.width)*img.width);
+    const pts=mk.map(([x,y])=>[x*scale,y*scale]);window._orig={img,mk,small:Math.min(1,900/img.width)};
+    const Hm=homography(G.markers,pts);
+    const page=DATA.pages.find(p=>p.page===$("page").value);
+    const rows=page.rows.map((r,i)=>{const gr=G.rows[i];const a=readField(G0,Hm,gr.age,"age"),h=readField(G0,Hm,gr.h,"h"),w=readField(G0,Hm,gr.w,"w");
+      return {code:r.code,row:r.row,read:{age:a.v,h:h.v,w:w.v},conf:{age:a.c,h:h.c,w:w.c},digits:{age:a.ds,h:h.ds,w:w.ds}}});
+    current={page:page.page,rows};analyse(current);
+    drawWarp(G0,Hm);
+    lastScanSecs=(performance.now()-scanStart)/1000;
+    $("status").textContent=`Page ${page.page} read in ${lastScanSecs.toFixed(1)} s on this device — 4 marks found, ${rows.length*9} boxes read.`;
+    scans[page.page]=current;render();
+  },30);
+}
+function analyse(cur){
+  cur.rows.forEach(r=>{
+    const empty=r.read.age==null&&r.read.h==null&&r.read.w==null;r.empty=empty;
+    r.g=empty?null:guard(r.code,r.read);
+    r.status={};r.final={...r.read};r.done={};
+    if(!empty)for(const f of ["age","h","w"]){const p=r.g[f].p,c=r.read[f]==null?0:r.conf[f];r.status[f]=r.read[f]==null?"ask":decide(c,p)}
+    if(!empty){const R=DATA.roster[r.code];const last=r.g.last;
+      r.clsLast=cls(whz(R.sex,last.age,last.h,last.w));
+      const allOk=["h","w"].every(f=>r.g[f].p>=0.5);
+      r.clsNow=cls(whz(R.sex,r.g.ageT,r.read.h,r.read.w));
+      r.decline=allOk&&(r.clsNow==="MAM"||r.clsNow==="SAM")&&r.clsNow!==r.clsLast;}
+  });
+}
+function buildCards(cur){
+  const items=[];
+  cur.rows.forEach(r=>{if(r.empty)return;
+    const pair=r.g.h.pair;
+    if(pair&&(r.status.h==="ask"||r.status.w==="ask")){items.push({r,f:"hw",risk:1-r.g.h.p,kind:r.g.h.kind,msg:r.g.h.msg,sug:[r.g.h.sug,r.g.w.sug]});return}
+    for(const f of ["age","h","w"]){if(r.status[f]!=="ask")continue;const gf=r.g[f];
+      const unsure=r.read[f]!=null&&r.conf[f]<0.9&&gf.p>=0.5;
+      items.push({r,f,risk:(1-gf.p)+(1-(r.conf[f]||0))*0.5,kind:r.read[f]==null?"Value missing":unsure?"Unclear handwriting":gf.kind,msg:r.read[f]==null?"We couldn't read this box.":unsure?`Read as ${fmt(f,r.read[f])} with ${Math.round(r.conf[f]*100)}% confidence; her history doesn't confirm it.`:gf.msg,sug:gf.sug,remeasure:gf.remeasure});}
+  });
+  items.sort((a,b)=>b.risk-a.risk);
+  const alerts=cur.rows.filter(r=>!r.empty&&r.decline);
+  return {items,alerts};
+}
+function fmt(f,v){if(v==null)return "–";return f==="age"?String(v):f1(v)}
+const FN={age:"Age",h:"Height",w:"Weight",hw:"Height & weight"};
+function render(){
+  const cur=current;if(!cur)return;
+  const {items,alerts}=buildCards(cur);const cards=$("cards");cards.innerHTML="";
+  const shown=items.slice(0,3);const hidden=items.length-shown.length;
+  if(items.length>4){const d=document.createElement("div");d.className="card p";d.innerHTML=`<div class="t">Page check: ${items.length} values look wrong</div><div class="d">That usually means a bad photo, shifted columns or a scale problem — not ${items.length} separate mistakes.</div><div class="acts"><button class="btn alt" onclick="document.getElementById('file').click()">Retake photo</button><button class="btn alt">Check the scale</button></div>`;cards.appendChild(d)}
+  for(const it of shown)cards.appendChild(card(it));
+  for(const r of alerts){const R=DATA.roster[r.code];const z0=whz(R.sex,r.g.ageT,r.final.h,r.final.w);const d=document.createElement("div");d.className="card r"+(r.done.refer?" done":"");
+    d.innerHTML=`<div class="t">Row ${r.row} · ${r.code} — now <span class="tag ${r.clsNow}">${r.clsNow}</span></div><div class="d">Clear reading, consistent with her history: ${f1(r.g.last.w)} kg → ${f1(r.final.w)} kg (weight-for-height z = ${z0.toFixed(2)}). This is a real decline, not an error.</div><div class="acts"></div>`;
+    const b=document.createElement("button");b.className="btn red";b.textContent=r.done.refer?"Referral noted ✓":"Confirm & refer";b.onclick=()=>{r.done.refer=true;render()};d.querySelector(".acts").appendChild(b);cards.appendChild(d)}
+  const nAsk=items.length, nUnver=Math.max(0,hidden);
+  const vals=cur.rows.filter(r=>!r.empty).length;
+  $("sum").innerHTML=`<b>${vals} children · ${vals*3} values read · ${Math.min(3,nAsk)} re-check card${nAsk===1?"":"s"}${alerts.length?` · ${alerts.length} referral alert`:""}</b>${nUnver?` · ${nUnver} more held as <i>unverified</i>`:""}<br><span class="note">Everything else accepted silently: confident reading and consistent with the child's growth history.</span>`;
+  renderRecords();$("export").disabled=false;$("crops").disabled=false;
+  if(window._lastG)drawOverlay();
+}
+function card(it){
+  const r=it.r,d=document.createElement("div");const done=it.f==="hw"?r.done.h:r.done[it.f];
+  d.className="card "+(it.remeasure?"m":"e")+(done?" done":"");
+  const cur=it.f==="hw"?`${f1(r.read.h)} cm / ${f1(r.read.w)} kg`:fmt(it.f,r.read[it.f]);
+  d.innerHTML=`<div class="t">Row ${r.row} · ${r.code} · ${FN[it.f]} — ${it.kind}</div><div class="d">${it.msg}</div><div class="why">Read: ${cur}${it.f!=="hw"&&r.read[it.f]!=null?` · reading confidence ${Math.round(r.conf[it.f]*100)}%`:""}</div><div class="acts"></div>`;
+  const acts=d.querySelector(".acts");
+  const mk=(txt,cls,fn)=>{const b=document.createElement("button");b.className="btn "+cls;b.textContent=txt;b.onclick=()=>{fn();render()};acts.appendChild(b)};
+  if(it.f==="hw"&&it.sug)mk(`Swap → ${f1(it.sug[0])} cm, ${f1(it.sug[1])} kg`,"green",()=>{r.final.h=it.sug[0];r.final.w=it.sug[1];r.done.h=r.done.w=true;reclass(r)});
+  else if(it.sug!=null)mk(`Use ${fmt(it.f,it.sug)}`,"green",()=>{r.final[it.f]=it.sug;r.done[it.f]=true;reclass(r)});
+  if(it.remeasure)mk("Re-measure now","amber",()=>{const v=prompt(`New ${FN[it.f].toLowerCase()} for ${r.code}:`);if(v){r.final[it.f]=parseFloat(v);r.done[it.f]=true;reclass(r)}});
+  mk("Type correct value","alt",()=>{const v=prompt(`Correct ${FN[it.f==="hw"?"h":it.f].toLowerCase()} for ${r.code}:`);if(v){r.final[it.f==="hw"?"h":it.f]=parseFloat(v);if(it.f==="hw")r.done.h=r.done.w=true;else r.done[it.f]=true;reclass(r)}});
+  mk("Keep as written","alt",()=>{if(it.f==="hw")r.done.h=r.done.w=true;else r.done[it.f]=true});
+  return d;
+}
+function reclass(r){const R=DATA.roster[r.code];r.clsNow=cls(whz(R.sex,r.g.ageT,r.final.h,r.final.w));r.decline=(r.clsNow==="MAM"||r.clsNow==="SAM")&&r.clsNow!==r.clsLast}
+function renderRecords(){
+  const cur=current;let h=`<table><thead><tr><th>Row</th><th>Child</th><th>Age (DOB)</th><th>Height</th><th>Weight</th><th>WHZ</th><th>Status</th><th>Group</th></tr></thead><tbody>`;
+  const order=[...cur.rows].sort((a,b)=>(flag(b)-flag(a))||(a.row-b.row));
+  for(const r of order){if(r.empty){h+=`<tr><td>${r.row}</td><td>${r.code}</td><td colspan=6 class="l note">empty row</td></tr>`;continue}
+    const R=DATA.roster[r.code];const zz=whz(R.sex,r.g.ageT,r.final.h,r.final.w);const c=cls(zz);
+    const st=f=>r.done[f]?"ok":r.status[f]==="ask"?"bad":r.status[f]==="light"?"warn":"ok";
+    h+=`<tr><td>${r.row}</td><td>${r.code}</td><td class="${st("age")}">${r.g.ageT}${r.read.age!==r.g.ageT?` <span class="note">(wrote ${fmt("age",r.read.age)})</span>`:""}</td><td class="${st("h")}">${fmt("h",r.final.h)}</td><td class="${st("w")}">${fmt("w",r.final.w)}</td><td>${zz==null?"–":zz.toFixed(2)}</td><td><span class="tag ${c}">${c}</span></td><td class="l">${bucket(r)}</td></tr>`}
+  $("rec").innerHTML=h+"</tbody></table>";
+}
+function flag(r){if(r.empty)return 0;return (["age","h","w"].some(f=>r.status[f]==="ask"&&!r.done[f])||(r.decline&&!r.done.refer))?1:0}
+$("export").onclick=()=>{const cur=current;let csv="Group,Row,Child code,Age (months),Height (cm),Weight (kg),Weight-for-height z,Status\n";
+  const BO={"Refer (SAM/MAM)":0,"Re-check / re-measure":1,"Ready to enter":2};const order=[...cur.rows].filter(r=>!r.empty).sort((a,b)=>(BO[bucket(a)]-BO[bucket(b)])||(a.row-b.row));
+  for(const r of order){const R=DATA.roster[r.code];const zz=whz(R.sex,r.g.ageT,r.final.h,r.final.w);csv+=`${bucket(r)},${r.row},${r.code},${r.g.ageT},${fmt("h",r.final.h)},${fmt("w",r.final.w)},${zz==null?"":zz.toFixed(2)},${cls(zz)}\n`}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=`verified_${cur.page}.csv`;a.click()};
+
+// warped preview
+function drawWarp(G0,Hm){window._lastG={G0,Hm};drawOverlay()}
+function drawOverlay(){
+  const {G0,Hm}=window._lastG;const cv=$("warp"),ctx=cv.getContext("2d");const S=3;const im=ctx.createImageData(cv.width,cv.height);
+  for(let y=0;y<cv.height;y++)for(let x=0;x<cv.width;x++){const [u,v]=mapPt(Hm,x/S,y/S);const g=sample(G0,u,v);const k=4*(y*cv.width+x);im.data[k]=im.data[k+1]=im.data[k+2]=g;im.data[k+3]=255}
+  ctx.putImageData(im,0,0);
+  if(!current)return;
+  current.rows.forEach((r,i)=>{if(r.empty)return;for(const f of ["age","h","w"]){const st=r.done[f]?"ok":r.status[f];const col=st==="ask"?"#D9480F":st==="light"?"#B7791F":"#2F9E44";
+    const rects=G.rows[i][f];const x0=rects[0][0],y0=rects[0][1],x1=rects[rects.length-1][0]+rects[0][2],y1=y0+rects[0][3];ctx.lineWidth=3;ctx.strokeStyle=col;ctx.strokeRect(x0*S-2,y0*S-2,(x1-x0)*S+4,(y1-y0)*S+4);
+    ctx.fillStyle=col;ctx.font="bold 15px Calibri,Arial";ctx.fillText(fmt(f,r.read[f]),x0*S,y0*S-4)}});
+}
+
+// inputs
+$("file").onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>processImage(img);img.src=URL.createObjectURL(f);e.target.value=""};
+$("sample").onclick=()=>{const p=$("page").value;const src=SAMPLES[p];if(!src){$("status").textContent="No sample for this page.";return}const img=new Image();img.onload=()=>processImage(img);img.src=src};
+let stream=null;
+$("camOn").onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1920},height:{ideal:1080},facingMode:"environment"}});$("video").srcObject=stream;$("camWrap").classList.remove("hide")}catch(e){$("status").textContent="Webcam not available here — use Upload photo or Load sample."}};
+$("snap").onclick=()=>{const v=$("video");const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);const img=new Image();img.onload=()=>processImage(img);img.src=c.toDataURL("image/jpeg",0.92)};
+
+// ---------- race / typed path ----------
+let rT0=0,rInt=null;
+function buildRace(){const p=DATA.pages.find(x=>x.page===$("rpage").value);$("rbody").innerHTML=p.rows.map(r=>`<tr><td>${r.row}</td><td>${r.code}</td><td><input data-r="${r.row}" data-f="age" type="text"></td><td><input data-r="${r.row}" data-f="h" type="text"></td><td><input data-r="${r.row}" data-f="w" type="text"></td></tr>`).join("")}
+$("rpage").onchange=buildRace;buildRace();
+$("rstart").onclick=()=>{buildRace();rT0=performance.now();$("rstart").disabled=true;$("rstop").disabled=false;rInt=setInterval(()=>$("rtime").textContent=((performance.now()-rT0)/1000).toFixed(1)+" s",100);document.querySelector("#rbody input").focus()};
+$("rstop").onclick=()=>{clearInterval(rInt);const secs=(performance.now()-rT0)/1000;$("rstart").disabled=false;$("rstop").disabled=true;
+  const p=DATA.pages.find(x=>x.page===$("rpage").value);let typos=0,filled=0;const rows=[];
+  for(const r of p.rows){const val={};for(const f of ["age","h","w"]){const el=document.querySelector(`#rbody input[data-r="${r.row}"][data-f="${f}"]`);const t=el.value.trim();val[f]=t===""?null:parseFloat(t);if(t!==""){filled++;const ref=r.written[f];if(Math.abs(val[f]-ref)>0.05){typos++;el.style.background="#FDECE4"}}}
+    if(val.age!=null||val.h!=null||val.w!=null)rows.push({r,val})}
+  // guard on typed values
+  const cards=[];for(const {r,val} of rows){const g=guard(r.code,val);for(const f of ["age","h","w"]){if(val[f]!=null&&g[f].p<0.5)cards.push({r,f,g:g[f]})}}
+  raceResult={secs,typos,filled,page:p.page};
+  $("rres").innerHTML=`<b>${secs.toFixed(1)} s</b> to type ${filled} values · <b>${typos}</b> typing mistake${typos===1?"":"s"} vs the paper (highlighted in red). No check in the publicly documented entry flow would stop them.<br><span class="note">Below: what Growth Guard would have asked on the typed values.</span>`;
+  $("rcards").innerHTML=cards.slice(0,5).map(c=>`<div class="card e"><div class="t">Row ${c.r.row} · ${c.r.code} · ${FN[c.f]} — ${c.g.kind||"Check"}</div><div class="d">${c.g.msg||""}${c.g.sug!=null?` <b>Suggested: ${fmt(c.f,c.g.sug)}</b>`:""}</div></div>`).join("")||"<div class='note'>No implausible values typed.</div>"};
+
+// ---------- results ----------
+function truthOf(page,code){return DATA.pages.find(p=>p.page===page).rows.find(r=>r.code===code).true}
+function evalRows(rows,pageName,useConf){
+  const P={"No review":()=>false,"Confirm everything":()=>true,"Confidence only (<90%)":(r,f)=>r.read[f]==null||r.conf[f]<0.9,"Range & history rules only":(r,f)=>r.g[f].p<0.5,"Poshan Lekha (fused)":(r,f)=>r.read[f]==null||decide(r.conf[f],r.g[f].p)==="ask"};
+  const res={};
+  for(const [name,ask] of Object.entries(P)){let asked=0,errs=0,caught=0,crit=0,falseAl=0;
+    for(const r of rows){if(r.empty)continue;const T=truthOf(pageName,r.code);const fin={};
+      for(const f of ["age","h","w"]){const a=ask(r,f);const wrong=r.read[f]==null||Math.abs(r.read[f]-T[f])>0.05;if(a)asked++;if(wrong){errs++;if(a)caught++}else if(a)falseAl++;fin[f]=a?T[f]:r.read[f]}
+      const R=DATA.roster[r.code];const tc=cls(whz(R.sex,T.age,T.h,T.w));const ac=cls(whz(R.sex,T.age,fin.h,fin.w));
+      if((tc==="SAM"||tc==="MAM")&&ac==="Normal")crit++;}
+    res[name]={asked,errs,caught,crit,falseAl}}
+  return res;
+}
+function evalTable(res){let h=`<table><thead><tr><th class="l">Policy</th><th>Values asked</th><th>Errors caught</th><th>Errors missed</th><th>Critical flips left</th></tr></thead><tbody>`;
+  for(const [n,v] of Object.entries(res))h+=`<tr${n.startsWith("Poshan")?' style="font-weight:700;background:#E3F5FC"':""}><td class="l">${n}</td><td>${v.asked}</td><td>${v.caught} / ${v.errs}</td><td>${v.errs-v.caught}</td><td>${v.crit}</td></tr>`;return h+"</tbody></table>"}
+function merge(a,b){for(const k in b){a[k]=a[k]||{asked:0,errs:0,caught:0,crit:0,falseAl:0};for(const m in b[k])a[k][m]+=b[k][m]}return a}
+function renderResults(){
+  const pages=Object.keys(scans);
+  if(pages.length){let agg={};let dig=0,digOk=0;
+    for(const p of pages){const s=scans[p];agg=merge(agg,evalRows(s.rows,p,true));
+      const pg=DATA.pages.find(x=>x.page===p);s.rows.forEach((r,i)=>{if(r.empty)return;const W=pg.rows[i].written;for(const f of ["age","h","w"]){const want=f==="age"?String(W.age).padStart(2," "):(f==="h"?f1(W.h).padStart(5," "):f1(W.w).padStart(4," "));const ch=want.replace(".","").split("");const ds=r.digits[f];ch.forEach((c,k)=>{const d=ds[k];if(!d)return;if(c===" "){return}dig++;if(!d.blank&&String(d.d)===c)digOk++})}})}
+    $("eval").innerHTML=`<div class="note">Scanned pages: ${pages.join(", ")}. Digit accuracy on these photos: <b>${digOk} / ${dig}</b> (${dig?Math.round(100*digOk/dig):0}%).</div>`+evalTable(agg)}
+  const rep=MODEL.report;$("mrep").innerHTML=`<div class="stat"><div class="big">${rep.params.toLocaleString()}</div><div class="l">parameters (784-128-10)</div></div><div class="stat"><div class="big">${(rep.float32_bytes/1024).toFixed(0)} → ${(rep.int8_bytes/1024).toFixed(0)} KB</div><div class="l">float32 → int8</div></div><div class="stat"><div class="big">${(rep.acc_float32*100).toFixed(1)}% → ${(rep.acc_int8*100).toFixed(1)}%</div><div class="l">accuracy before → after (n = ${rep.test_n} held-out digits)</div></div><div class="stat"><div class="big">${(rep.acc_float32_distorted*100).toFixed(1)}% → ${(rep.acc_int8_distorted*100).toFixed(1)}%</div><div class="l">on rotated / thickened / noisy digits</div></div><div class="note" style="margin-top:6px">${rep.data}. Accuracy on our own handwriting is measured on the scanned pages above.</div>`;
+  if(raceResult){const sc=scans[raceResult.page];$("raceres").innerHTML=`<div class="stat"><div class="big">${raceResult.secs.toFixed(0)} s</div><div class="l">typing page ${raceResult.page} by hand · ${raceResult.typos} typing mistakes · 0 checks</div></div>`+(sc?`<div class="stat"><div class="big">${lastScanSecs.toFixed(1)} s</div><div class="l">to read the same page from a photo · then ${Math.min(3,buildCards(sc).items.length)} re-check cards</div></div>`:"<div class='note'>Scan the same page to compare.</div>")}
+}
+$("evalTyped").onclick=()=>{let agg={};for(const pg of DATA.pages){const rows=pg.rows.map(r=>{const read={...r.written};const g=guard(r.code,read);return {code:r.code,read,conf:{age:1,h:1,w:1},g,empty:false}});agg=merge(agg,evalRows(rows,pg.page,false))}
+  $("evalT").innerHTML=`<div class="note">All 6 pages, 60 synthetic children, values exactly as written (incl. 17 planted errors), perfect reading assumed — so confidence-based policies cannot help here.</div>`+evalTable(agg)};
+function bucket(r){if(r.empty)return "";if(r.decline&&!r.done.refer)return "Refer (SAM/MAM)";if(["age","h","w"].some(f=>r.status[f]==="ask"&&!r.done[f]))return "Re-check / re-measure";if(r.decline)return "Refer (SAM/MAM)";return "Ready to enter"}
+$("crops").onclick=()=>{const cur=current;const pg=DATA.pages.find(p=>p.page===cur.page);const out=[];
+  cur.rows.forEach((r,i)=>{if(r.empty)return;const W=pg.rows[i].written;const want={age:String(W.age).padStart(2," "),h:f1(W.h).replace(".","").padStart(4," "),w:f1(W.w).replace(".","").padStart(3," ")};
+    for(const f of ["age","h","w"]){r.digits[f].forEach((d,k)=>{const ch=want[f][k];if(!d||d.blank||ch===" ")return;out.push({page:cur.page,code:r.code,field:f,box:k,y:parseInt(ch),pred:d.d,conf:+d.c.toFixed(3),x:Array.from(d.x,v=>+v.toFixed(3))})})}});
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:"application/json"}));a.download=`crops_${cur.page}.json`;a.click()};
+function renderPipe(){
+  const sel=$("prow");if(!current){return}
+  if(sel.dataset.page!==current.page){sel.innerHTML=current.rows.filter(r=>!r.empty).map(r=>`<option value="${r.code}">Row ${r.row} · ${r.code}${flag(r)?" (flagged)":""}</option>`).join("");sel.dataset.page=current.page;const fl=current.rows.find(r=>flag(r));if(fl)sel.value=fl.code;sel.onchange=renderPipe}
+  const r=current.rows.find(x=>x.code===sel.value);const R=DATA.roster[r.code];
+  // 1
+  const o=window._orig,c1=$("p1"),x1=c1.getContext("2d");const sc=Math.min(c1.width/o.img.width,c1.height/o.img.height);x1.clearRect(0,0,c1.width,c1.height);x1.drawImage(o.img,0,0,o.img.width*sc,o.img.height*sc);
+  x1.strokeStyle="#D9480F";x1.lineWidth=3;for(const [mx,my] of o.mk){const X=mx/o.small*sc,Y=my/o.small*sc;x1.beginPath();x1.arc(X,Y,12,0,7);x1.stroke()}
+  // 2
+  const c2=$("p2");c2.getContext("2d").drawImage($("warp"),0,0,c2.width,c2.height);
+  // 3
+  let h3="";for(const f of ["age","h","w"]){h3+=`<div style="margin:6px 0"><b>${FN[f]}</b> → read <b>${fmt(f,r.read[f])}</b><div style="display:flex;gap:8px;margin-top:4px;flex-wrap:wrap">`;
+    r.digits[f].forEach((d,k)=>{const isDec=f!=="age"&&k===r.digits[f].length-1;let img="";if(!d.blank){const cv=document.createElement("canvas");cv.width=28;cv.height=28;const cx=cv.getContext("2d");const im=cx.createImageData(28,28);for(let i=0;i<784;i++){const v=255-Math.round(d.x[i]*255);im.data[4*i]=im.data[4*i+1]=im.data[4*i+2]=v;im.data[4*i+3]=255}cx.putImageData(im,0,0);img=cv.toDataURL()}
+      h3+=`<div style="text-align:center;font-size:12px">${isDec?'<span class="note">decimal</span><br>':'<br>'}${d.blank?'<div style="width:56px;height:56px;border:1px dashed #bcd;display:flex;align-items:center;justify-content:center" class="note">blank</div>':`<img src="${img}" width="56" height="56" style="image-rendering:pixelated;border:1px solid #bcd"><br><b style="font-size:16px">${d.d}</b><div style="width:56px;height:6px;background:#eee;border-radius:3px"><div style="width:${Math.round(d.c*56)}px;height:6px;background:${d.c>=0.9?"#2F9E44":d.c>=0.6?"#B7791F":"#D9480F"};border-radius:3px"></div></div>${Math.round(d.c*100)}%`}</div>`});h3+=`</div></div>`}
+  $("p3").innerHTML=h3;
+  // 4
+  const g=r.g,last=g.last,zN=whz(R.sex,g.ageT,r.read.h,r.read.w),zL=whz(R.sex,last.age,last.h,last.w),hz=haz(R.sex,g.ageT,r.read.h);
+  const line=(ok,t)=>`<div style="padding:4px 0;border-bottom:1px solid #eef"><span class="tag ${ok?"Normal":"SAM"}">${ok?"OK":"FLAG"}</span> ${t}</div>`;
+  let h4=`<div class="note">Child ${r.code} · ${R.sex==="F"?"girl":"boy"} · born ${R.dob} · last month: ${f1(last.h)} cm, ${f1(last.w)} kg</div>`;
+  h4+=line(g.age.p>=0.5,`Age: written ${fmt("age",r.read.age)}, from date of birth ${g.ageT} months`);
+  h4+=line(g.h.p>=0.5,`Height ${fmt("h",r.read.h)} cm: change ${r.read.h!=null?(r.read.h-last.h>=0?"+":"")+f1(r.read.h-last.h):"–"} cm since last month${hz!=null?` · height-for-age z = ${hz.toFixed(2)}`:""}${g.h.msg?` → ${g.h.msg}`:""}`);
+  h4+=line(g.w.p>=0.5,`Weight ${fmt("w",r.read.w)} kg: change ${r.read.w!=null?Math.round((r.read.w-last.w)/last.w*100)+"%":"–"} since last month${g.w.msg?` → ${g.w.msg}`:""}`);
+  h4+=line(zN!==null&&Math.abs(zN)<=5,`Weight-for-${g.ageT<24?"length":"height"} z (WHO LMS) = ${zN==null?"not computable":zN.toFixed(2)} (last month ${zL==null?"–":zL.toFixed(2)}) → ${cls(zN)}`);
+  h4+=`<div style="margin-top:6px" class="note">Plausibility: age ${g.age.p} · height ${g.h.p} · weight ${g.w.p} (1 = fully consistent with her history)</div>`;
+  $("p4").innerHTML=h4;
+  // 5
+  const c5=$("p5"),x5=c5.getContext("2d"),W=c5.width,H=c5.height,L=50,B=40,PW=W-L-15,PH=H-B-15;x5.clearRect(0,0,W,H);
+  const X=c=>L+c*PW,Y=p=>15+(1-p)*PH;
+  for(let i=0;i<=100;i++)for(let j=0;j<=100;j++){const c=i/100,p=j/100;const d=decide(c,p);x5.fillStyle=d==="ask"?"#FDECE4":d==="light"?"#FDF3DC":"#E6F4EA";x5.fillRect(X(c),Y(p+0.01),PW/100+1,PH/100+1)}
+  x5.strokeStyle="#5C6B8A";x5.strokeRect(L,15,PW,PH);x5.fillStyle="#5C6B8A";x5.font="13px Calibri,Arial";x5.fillText("reading confidence →",L+PW/2-60,H-8);x5.save();x5.translate(14,15+PH/2+60);x5.rotate(-Math.PI/2);x5.fillText("plausibility for this child →",0,0);x5.restore();
+  x5.fillText("0",L-4,H-24);x5.fillText("1",L+PW-4,H-24);
+  x5.font="bold 13px Calibri,Arial";x5.fillStyle="#D9480F";x5.fillText("ASK",X(0.05),Y(0.2));x5.fillStyle="#2F9E44";x5.fillText("ACCEPT",X(0.8),Y(0.95));
+  for(const q of current.rows){if(q.empty)continue;for(const f of ["age","h","w"]){if(q.read[f]==null)continue;const big=q.code===r.code;x5.beginPath();x5.arc(X(Math.min(1,q.conf[f])),Y(Math.min(1,q.g[f].p)*0.98+0.01),big?8:4,0,7);x5.fillStyle=q.status[f]==="ask"?"#D9480F":q.status[f]==="light"?"#B7791F":"#2F9E44";x5.fill();if(big){x5.strokeStyle="#162A5C";x5.lineWidth=2;x5.stroke();x5.fillStyle="#162A5C";x5.font="bold 12px Calibri";x5.fillText(FN[f],X(Math.min(1,q.conf[f]))+10,Y(Math.min(1,q.g[f].p)*0.98+0.01)+4)}}}
+  // 6
+  const groups={"Refer (SAM/MAM)":[],"Re-check / re-measure":[],"Ready to enter":[]};current.rows.forEach(q=>{const b=bucket(q);if(b)groups[b].push(q)});
+  $("p6").innerHTML=Object.entries(groups).map(([k,v])=>`<div class="card ${k.startsWith("Refer")?"r":k.startsWith("Re-")?"m":""}" style="margin-bottom:8px"><div class="t">${k} · ${v.length}</div><div class="d">${v.map(q=>q.code).join(", ")||"–"}</div></div>`).join("")+`<div class="note">The exported list follows Poshan Tracker's children-grid order within each group. Today she enters from this list; once integrated, values would be pre-filled.</div>`;
+}
+const SAMPLES = __SAMPLES__;
+</script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{ "name": "poshan-lekha-prototype", "private": true, "description": "MNIST digits for training; Playwright for tests", "dependencies": { "mnist": "^1.1.0" }, "devDependencies": { "playwright": "^1.40.0" } }

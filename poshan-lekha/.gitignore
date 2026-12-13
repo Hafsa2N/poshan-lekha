@@ -1,0 +1,9 @@
+node_modules/
+__pycache__/
+*.pyc
+*.tmp.mp4
+.DS_Store
+# exported training cells may contain handwriting - keep them out unless agreed
+crops_*.json
+# NEVER commit real child data
+real_data/

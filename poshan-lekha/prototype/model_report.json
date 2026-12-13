@@ -1,0 +1,11 @@
+{
+ "params": 101770,
+ "float32_bytes": 407080,
+ "int8_bytes": 102192,
+ "test_n": 1500,
+ "acc_float32": 0.97,
+ "acc_int8": 0.97,
+ "acc_float32_distorted": 0.9607,
+ "acc_int8_distorted": 0.9607,
+ "data": "MNIST subset (npm 'mnist' package, 10k digits), held-out 1500"
+}
