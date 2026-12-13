@@ -82,4 +82,3 @@ python3 build_app.py             # builds PoshanLekha_Demo.html (copy it to ../d
 - It has not been field-tested yet.
 - There is no Poshan Tracker integration, because there is no public API. We export a list in its order.
 
-See `CONTRIBUTING.md` to add changes.
