@@ -77,8 +77,43 @@ td.l{text-align:left}.ok{background:var(--greenbg)}.warn{background:var(--amberb
    <div style="margin-top:10px;display:flex;gap:8px"><button class="btn green" id="export" disabled>Export verified list (Poshan Tracker order)</button><button class="btn alt" id="crops" disabled title="Labelled 28x28 cells from this photo, for fine-tuning the model on our handwriting">Export labelled cells (fine-tuning)</button></div></div>
  </div>
 </div>
+
+<!-- SCALE READER -->
+<div class="box" style="margin-top:12px">
+  <h3>Scale Reader · Evidence & weight verification</h3>
+  <p class="note">Upload a photo of the weighing scale. Read the display and enter the value for worker confirmation.</p>
+
+  <label class="btn alt">
+    Upload scale photo
+    <input id="scalePhoto" type="file" accept="image/*" capture="environment" class="hide">
+  </label>
+
+  <div style="margin-top:10px">
+    <img id="scalePreview" class="hide" style="max-width:260px;width:100%;border-radius:8px">
+  </div>
+
+  <div style="margin-top:12px">
+    <label>Child:
+      <select id="scaleChild"></select>
+    </label>
+    <label style="margin-left:10px">Weight shown (kg):
+      <input id="scaleWeight" type="number" min="0" max="50" step="0.1" placeholder="e.g. 12.4">
+    </label>
+    <button class="btn" id="scaleCheck">Check weight</button>
+  </div>
+
+  <div id="scaleResult" class="status" style="margin-top:12px">
+    No scale reading confirmed.
+  </div>
+
+  <button class="btn green" id="scaleConfirm" disabled>
+    Confirm worker-verified reading
+  </button>
+  <div id="scaleSaved" class="note"></div>
+</div>
 </section>
 <!-- TYPE / RACE -->
+
 <section id="tab-type" class="hide">
 <div class="row">
  <div class="col" style="max-width:640px"><div class="box race">
@@ -345,19 +380,23 @@ function card(it){
 }
 function reclass(r){const R=DATA.roster[r.code];r.clsNow=cls(whz(R.sex,r.g.ageT,r.final.h,r.final.w));r.decline=(r.clsNow==="MAM"||r.clsNow==="SAM")&&r.clsNow!==r.clsLast}
 function renderRecords(){
-  const cur=current;let h=`<table><thead><tr><th>Row</th><th>Child</th><th>Age (DOB)</th><th>Height</th><th>Weight</th><th>WHZ</th><th>Status</th><th>Group</th></tr></thead><tbody>`;
-  const order=[...cur.rows].sort((a,b)=>(flag(b)-flag(a))||(a.row-b.row));
+  const cur=current;
+let h=`<table><thead><tr><th>Row</th><th>Child</th><th>Age (DOB)</th><th>Height</th><th>Register Weight</th><th>Scale Verified (kg)</th><th>WHZ</th><th>Status</th><th>Group</th></tr></thead><tbody>`;  const order=[...cur.rows].sort((a,b)=>(flag(b)-flag(a))||(a.row-b.row));
   for(const r of order){if(r.empty){h+=`<tr><td>${r.row}</td><td>${r.code}</td><td colspan=6 class="l note">empty row</td></tr>`;continue}
     const R=DATA.roster[r.code];const zz=whz(R.sex,r.g.ageT,r.final.h,r.final.w);const c=cls(zz);
     const st=f=>r.done[f]?"ok":r.status[f]==="ask"?"bad":r.status[f]==="light"?"warn":"ok";
-    h+=`<tr><td>${r.row}</td><td>${r.code}</td><td class="${st("age")}">${r.g.ageT}${r.read.age!==r.g.ageT?` <span class="note">(wrote ${fmt("age",r.read.age)})</span>`:""}</td><td class="${st("h")}">${fmt("h",r.final.h)}</td><td class="${st("w")}">${fmt("w",r.final.w)}</td><td>${zz==null?"–":zz.toFixed(2)}</td><td><span class="tag ${c}">${c}</span></td><td class="l">${bucket(r)}</td></tr>`}
-  $("rec").innerHTML=h+"</tbody></table>";
+const sw=scaleCheck&&scaleCheck.code===r.code?scaleCheck.weight:null;
+h+=`<tr><td>${r.row}</td><td>${r.code}</td><td class="${st("age")}">${r.g.ageT}</td><td class="${st("h")}">${fmt("h",r.final.h)}</td><td class="${st("w")}">${fmt("w",r.final.w)}</td><td>${sw==null?"–":f1(sw)+" ✓"}</td><td>${zz==null?"–":zz.toFixed(2)}</td><td><span class="tag ${c}">${c}</span></td><td class="l">${bucket(r)}</td></tr>`  $("rec").innerHTML=h+"</tbody></table>";
 }
 function flag(r){if(r.empty)return 0;return (["age","h","w"].some(f=>r.status[f]==="ask"&&!r.done[f])||(r.decline&&!r.done.refer))?1:0}
-$("export").onclick=()=>{const cur=current;let csv="Group,Row,Child code,Age (months),Height (cm),Weight (kg),Weight-for-height z,Status\n";
-  const BO={"Refer (SAM/MAM)":0,"Re-check / re-measure":1,"Ready to enter":2};const order=[...cur.rows].filter(r=>!r.empty).sort((a,b)=>(BO[bucket(a)]-BO[bucket(b)])||(a.row-b.row));
-  for(const r of order){const R=DATA.roster[r.code];const zz=whz(R.sex,r.g.ageT,r.final.h,r.final.w);csv+=`${bucket(r)},${r.row},${r.code},${r.g.ageT},${fmt("h",r.final.h)},${fmt("w",r.final.w)},${zz==null?"":zz.toFixed(2)},${cls(zz)}\n`}
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=`verified_${cur.page}.csv`;a.click()};
+$("export").onclick=()=>{const cur=current;
+let csv="Group,Row,Child code,Age (months),Height (cm),Register Weight (kg),Scale Verified Weight (kg),Weight-for-height z,Status\n";  const BO={"Refer (SAM/MAM)":0,"Re-check / re-measure":1,"Ready to enter":2};const order=[...cur.rows].filter(r=>!r.empty).sort((a,b)=>(BO[bucket(a)]-BO[bucket(b)])||(a.row-b.row));
+for(const r of order){
+  const R=DATA.roster[r.code];
+  const zz=whz(R.sex,r.g.ageT,r.final.h,r.final.w);
+  const sw=scaleCheck&&scaleCheck.code===r.code?scaleCheck.weight:"";
+  csv+=`${bucket(r)},${r.row},${r.code},${r.g.ageT},${fmt("h",r.final.h)},${fmt("w",r.final.w)},${sw},${zz==null?"":zz.toFixed(2)},${cls(zz)}\n`;
+}  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=`verified_${cur.page}.csv`;a.click()};
 
 // warped preview
 function drawWarp(G0,Hm){window._lastG={G0,Hm};drawOverlay()}
@@ -461,6 +500,65 @@ function renderPipe(){
   const groups={"Refer (SAM/MAM)":[],"Re-check / re-measure":[],"Ready to enter":[]};current.rows.forEach(q=>{const b=bucket(q);if(b)groups[b].push(q)});
   $("p6").innerHTML=Object.entries(groups).map(([k,v])=>`<div class="card ${k.startsWith("Refer")?"r":k.startsWith("Re-")?"m":""}" style="margin-bottom:8px"><div class="t">${k} · ${v.length}</div><div class="d">${v.map(q=>q.code).join(", ")||"–"}</div></div>`).join("")+`<div class="note">The exported list follows Poshan Tracker's children-grid order within each group. Today she enters from this list; once integrated, values would be pre-filled.</div>`;
 }
+
+// ---------- SCALE READER ----------
+let scaleEvidence = null;
+let scaleCheck = null;
+
+Object.keys(DATA.roster).forEach(code => {
+  const o = document.createElement("option");
+  o.value = code;
+  o.textContent = code;
+  $("scaleChild").appendChild(o);
+});
+
+$("scalePhoto").onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  scaleEvidence = URL.createObjectURL(file);
+  $("scalePreview").src = scaleEvidence;
+  $("scalePreview").classList.remove("hide");
+  $("scaleSaved").textContent = "Scale photo attached as evidence.";
+};
+
+$("scaleCheck").onclick = () => {
+  const code = $("scaleChild").value;
+  const weight = parseFloat($("scaleWeight").value);
+
+  if (!Number.isFinite(weight) || weight <= 0 || weight > 50) {
+    $("scaleResult").textContent = "Enter a valid weight in kg.";
+    return;
+  }
+
+  const R = DATA.roster[code];
+  const last = R.history[R.history.length - 1];
+  const change = ((weight - last.w) / last.w) * 100;
+
+  scaleCheck = {code, weight, lastWeight:last.w, change};
+  $("scaleConfirm").disabled = false;
+
+  $("scaleResult").textContent =
+    `Previous: ${f1(last.w)} kg | Current: ${f1(weight)} kg | Change: ${change.toFixed(1)}%. ` +
+    (Math.abs(change) > 25
+      ? "WARNING: Large change. Re-weigh and verify."
+      : Math.abs(change) > 15
+      ? "Review this reading before accepting."
+      : "No large month-to-month change detected.") +
+    " Reading entered manually; not AI-detected.";
+};
+
+$("scaleConfirm").onclick = () => {
+  if (!scaleCheck) return;
+
+  const {code, weight} = scaleCheck;
+  $("scaleSaved").textContent =
+    `Worker confirmed ${f1(weight)} kg for ${code}. ` +
+    (scaleEvidence ? "Evidence photo attached." : "No evidence photo attached.");
+
+  $("scaleResult").textContent = "Reading confirmed by worker.";
+  $("scaleConfirm").disabled = true;
+};
+
 const SAMPLES = __SAMPLES__;
 </script>
 </body>
